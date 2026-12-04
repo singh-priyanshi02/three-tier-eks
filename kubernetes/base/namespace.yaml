@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: three-tier
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: three-tier-sa
+  namespace: three-tier

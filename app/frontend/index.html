@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head meta charset="UTF-8">
+  <title>Three Tier Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 35px;
+      border-radius: 14px;
+      width: 420px;
+      box-shadow: 0 5px 25px #0001;
+    }
+    input {
+      padding: 12px;
+      width: 65%;
+    }
+    button {
+      padding: 12px;
+      background: #2563eb;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    li { margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Three-Tier Application</h1>
+    <p>Frontend → Backend → AWS RDS PostgreSQL</p>
+    <input id="message" placeholder="Enter a message">
+    <button onclick="addMessage()">Save</button>
+    <h3>Messages stored in database</h3>
+    <ul id="messages"></ul>
+    <p id="status">Connecting...</p>
+  </div>
+
+  <script>
+    async function loadMessages() {
+      try {
+        const response = await fetch("/api/messages");
+        if (!response.ok) throw new Error("Backend unavailable");
+        const data = await response.json();
+
+        document.getElementById("messages").innerHTML = "";
+        data.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = item.message;
+          document.getElementById("messages").appendChild(li);
+        });
+
+        document.getElementById("status").textContent =
+          "Database connected successfully";
+      } catch (error) {
+        document.getElementById("status").textContent = error.message;
+      }
+    }
+
+    async function addMessage() {
+      const input = document.getElementById("message");
+      if (!input.value.trim()) return;
+
+      const response = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: input.value })
+      });
+
+      if (response.ok) {
+        input.value = "";
+        loadMessages();
+      } else {
+        alert("Unable to save message");
+      }
+    }
+
+    loadMessages();
+  </script>
+</body>
+</html>
